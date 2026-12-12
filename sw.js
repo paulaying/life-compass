@@ -1,14 +1,14 @@
-const RELEASE = 'v11';
+const RELEASE = 'v12';
 const CACHE_PREFIX = 'life-compass-42-';
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
 const BUNDLE_DIGESTS = {
   'direction-data.js': '244da743bc89b3a337564bd02543695c678fe782cd5e6b052b508e0f966e51ae',
-  'direction-ui.js': '07f259c7eb35a1abdc0089b5069abf9cba956a1849d23393a329cd35c8be59b9',
+  'direction-ui.js': 'f30cc75be63da6e72089329723d20965526f58bf70815be2d0b14d9181ba5d80',
   'direction.css': '67454cfd86c8c5a16d4ba4748941c748e595513d27d318dff5a141801de46400',
 };
 const STATIC_DIGESTS = {
-  'index.html': '4f87f7c8f5b0364d6e57b78d4c5b837a7a907b6f2eb3305d236e069d63c6ff3c',
+  'index.html': 'e1133ac95fbbed5afb9511b2dd4ad963ddab436d9a1c70b3c2d1e3de1dfa512c',
   'rating-icons-v7.png': 'd7ca41f16d8d95b38f75ddd5b7e1df038f613ae2843500de7bbd254e76ce1fb6',
   'manifest.webmanifest?v=3': 'd058d5668da45068ca82855214d4e8956e218e2d4416e79def92da1783de55dd',
   'apple-touch-icon-v3.png': '052f6c4c041ac01fd10240ef9a17cfc41acb33fc7c0d8d867b34a87b75c837ad',

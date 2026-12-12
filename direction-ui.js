@@ -450,7 +450,28 @@ const CompassDirection = (() => {
     return lines.join('\n');
   }
 
+  const deviceKey = 'life-compass-weekly-access-v1';
+  function rememberedToken() {
+    try { return localStorage.getItem(deviceKey) || ''; } catch { return ''; }
+  }
+  function syncAccess() {
+    const saved = Boolean(rememberedToken());
+    $('weeklyLogin').hidden = saved;
+    $('weeklyForget').hidden = !saved;
+    for (const id of ['weeklyForget','weeklyRemember','weeklyToken']) $(id).disabled = weeklyPending;
+    if (saved) $('weeklyToken').value = '';
+  }
+  function forgetAccess() {
+    try { localStorage.removeItem(deviceKey); }
+    catch { $('weeklyStatus').textContent = '無法移除通行碼，請檢查瀏覽器儲存權限。'; return; }
+    $('weeklyRemember').checked = false;
+    $('weeklyToken').value = '';
+    $('weeklyStatus').textContent = '已忘記通行碼。';
+    syncAccess();
+  }
   function renderWeekly() {
+    syncAccess();
+    $('weeklyForget').onclick = forgetAccess;
     const today = dateKey();
     const days = mergedDaily();
     const current = weeklySummary(today, days);
@@ -479,13 +500,16 @@ const CompassDirection = (() => {
       return;
     }
     const endpoint = $('weeklyEndpoint').value.trim().replace(/\/$/,'');
-    const token = $('weeklyToken').value.trim();
+    const saved = rememberedToken();
+    const token = saved || $('weeklyToken').value.trim();
+    const remember = !saved && $('weeklyRemember').checked;
     if (endpoint !== 'https://life-compass-weekly.energy3pq.workers.dev' ||
         !/^[!-~]{32,256}$/.test(token) || /^sk-/i.test(token)) {
       status.textContent = '請確認私人 Worker 網址與通行碼。請勿輸入 OpenAI 金鑰。';
       return;
     }
     weeklyPending = true;
+    syncAccess();
     $('weeklyGenerate').disabled = true;
     $('weeklyToken').value = '';
     status.textContent = 'GPT 正在比較兩週的紀錄…';
@@ -498,6 +522,7 @@ const CompassDirection = (() => {
         body:JSON.stringify({summary})
       });
       if (!response.ok) {
+        if (response.status === 401 && saved && saved === rememberedToken()) forgetAccess();
         status.textContent = [401,403].includes(response.status) ? '請確認通行碼與網站權限。' :
           response.status === 429 ? '請稍後再試，並確認 API 額度。' : '服務暫時無法使用，請稍後再試。';
         return;
@@ -510,11 +535,18 @@ const CompassDirection = (() => {
       }
       $('weeklyResult').textContent = advice.trim();
       status.textContent = '建議僅供探索，重新載入後會清除。';
+      if (remember) {
+        try {
+          localStorage.setItem(deviceKey,token);
+          status.textContent += ' 已記住通行碼。';
+        } catch { status.textContent += ' 此瀏覽器無法記住通行碼。'; }
+      }
     } catch {
       status.textContent = '未取得完整建議，請確認連線和服務設定後再試。';
     } finally {
       clearTimeout(timer);
       weeklyPending = false;
+      syncAccess();
       $('weeklyGenerate').disabled = !$('weeklyPrompt').value;
       applyUpdateWhenSafe();
     }
