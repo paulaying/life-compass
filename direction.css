@@ -30,3 +30,19 @@
   .rating-options { grid-template-columns: repeat(5, minmax(0,1fr)); }
   #log .row { flex-wrap: wrap; }
 }
+
+.compass-form .rating-option input[type=radio] { width: 1px; height: 1px; min-height: 0; padding: 0; }
+.activity-choice { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.activity-choice legend { font-weight: 700; padding: 0; }
+.activity-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.activity-category-grid .rating-face { flex-direction: column; gap: 4px; min-height: 66px; padding: 6px 3px; text-align: center; font-size: 13px; }
+.activity-category-grid svg { width: 22px; height: 22px; }
+#activityScores { gap: 12px; margin-top: 8px; }
+#activityScores .rating { padding-bottom: 8px; }
+#activityScores .rating-head { min-height: 34px; }
+#activityScores .rating-clear { min-height: 34px; }
+#activityScores .rating:disabled .rating-options { opacity: .5; }
+#activityScores .rating:disabled label { cursor: default; }
+@media (max-width: 370px) {
+  .activity-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

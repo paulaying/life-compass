@@ -51,6 +51,105 @@ const CompassDirection = (() => {
     for (let value = 0; value <= 10; value++) select.append(option(String(value), value));
   }
 
+  const categoryIcons = [
+    'M3 11l9-7 9 7M6 10v10h12V10M10 20v-5h4v5',
+    'M4 8h4l2-3h4l2 3h4v11H4zM15 13.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-12-4 14',
+    'M12 7c-3-2-6-3-9-2v13c3-1 6 0 9 2 3-2 6-3 9-2V5c-3-1-6 0-9 2v13',
+    'M3 19l7-12 4 6 2-3 5 9zM8 11l2 2 2-2',
+    'M6 12h12m-6-6v12M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  ];
+
+  function categoryIcon(path) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(ns, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '1.7');
+    icon.setAttribute('stroke-linecap', 'round');
+    icon.setAttribute('stroke-linejoin', 'round');
+    const shape = document.createElementNS(ns, 'path');
+    shape.setAttribute('d', path);
+    icon.append(shape);
+    return icon;
+  }
+
+  function radioChoice(group, value, label, icon, showLabel = false) {
+    const choice = node('label', undefined, 'rating-option');
+    const input = node('input');
+    input.type = 'radio';
+    input.name = group.id;
+    input.value = value;
+    input.setAttribute('aria-label', label);
+    const face = node('span', undefined, 'rating-face');
+    face.append(icon);
+    if (showLabel) face.append(node('span', label));
+    choice.append(input, face);
+    return choice;
+  }
+
+  function activityValue(id) {
+    const group = $(id);
+    return group.disabled ? '' : group.querySelector('input:checked')?.value ?? '';
+  }
+
+  function updateScoreDisplay(group) {
+    const value = activityValue(group.id);
+    group.querySelector('.rating-value').textContent = value === '' ? '未評分' : value + ' 分';
+    group.querySelector('button').disabled = value === '';
+  }
+
+  function restoreSelection(id, value) {
+    const group = $(id);
+    for (const input of group.querySelectorAll('input')) input.checked = input.value === String(value);
+    if (id !== 'activityCategory') updateScoreDisplay(group);
+  }
+
+  function renderActivityScales() {
+    // Pick the closest illustrated scale for each activity question.
+    const artworkRows = [2, 1, 4, 0, 3];
+    const categories = node('div', undefined, 'activity-category-grid');
+    DirectionData.categories.forEach((category, index) => {
+      categories.append(radioChoice($('activityCategory'), category, category, categoryIcon(categoryIcons[index]), true));
+    });
+    $('activityCategory').append(categories);
+    prompts.forEach((prompt, index) => {
+      const group = node('fieldset', undefined, 'rating activity-choice');
+      group.id = 'activityScore' + index;
+      group.append(node('legend', prompt));
+      const head = node('div', undefined, 'rating-head');
+      const output = node('output', '未評分', 'rating-value');
+      const clear = button('清除', () => {
+        const selected = group.querySelector('input:checked');
+        selected.checked = false;
+        activityDirty = true;
+        $('activityStatus').textContent = '';
+        updateScoreDisplay(group);
+        selected.focus();
+      }, 'outline rating-clear');
+      clear.setAttribute('aria-label', '清除「' + prompt + '」評分');
+      head.append(output, clear);
+      const options = node('div', undefined, 'rating-options');
+      for (let score = 0; score <= 10; score++) {
+        const symbol = node('span', undefined, 'rating-symbol');
+        symbol.setAttribute('aria-hidden', 'true');
+        symbol.style.backgroundPosition = (score * 10) + '% ' + (artworkRows[index] * 25) + '%';
+        options.append(radioChoice(group, String(score), score + ' 分', symbol));
+      }
+      group.append(head, options);
+      group.onchange = () => updateScoreDisplay(group);
+      if (index === 4) {
+        const hint = node('small');
+        hint.id = 'activityFollowupHelp';
+        group.setAttribute('aria-describedby', hint.id);
+        group.append(hint);
+      }
+      $('activityScores').append(group);
+    });
+  }
+
   function hasActivityDraft() {
     return activityDirty;
   }
@@ -70,10 +169,10 @@ const CompassDirection = (() => {
     editId = activity?.id ?? null;
     $('activityDate').value = activity?.date ?? dateKey();
     $('activityName').value = activity?.name ?? '';
-    $('activityCategory').value = activity?.cat ?? DirectionData.categories[0];
+    restoreSelection('activityCategory', activity?.cat ?? DirectionData.categories[0]);
     $('activityNote').value = activity?.note ?? '';
     prompts.forEach((_, index) => {
-      $('activityScore' + index).value = String(activity?.scores[index] ?? '');
+      restoreSelection('activityScore' + index, activity?.scores[index] ?? '');
     });
     $('saveActivity').textContent = editId ? '儲存更改' : '儲存活動';
     $('cancelActivity').textContent = editId ? '取消編輯' : '清空表單';
@@ -93,6 +192,7 @@ const CompassDirection = (() => {
     const oldEntry = direction().activities.find(entry => entry.id === editId);
     const hasLegacyScore = oldEntry?.date === date && oldEntry.scores[4] != null;
     nextDay.disabled = !available && !hasLegacyScore;
+    updateScoreDisplay(nextDay);
     $('activityFollowupHelp').textContent = available ? '可補記隔天的感受。' :
       hasLegacyScore ? '此活動已有隔天感受評分。' : '隔天可從活動紀錄補評。';
   }
@@ -114,10 +214,10 @@ const CompassDirection = (() => {
       id: editId ?? (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2)),
       name,
       date,
-      cat: $('activityCategory').value,
+      cat: activityValue('activityCategory'),
       scores: prompts.map((_, index) => {
-        const field = $('activityScore' + index);
-        return field.disabled || field.value === '' ? null : Number(field.value);
+        const value = activityValue('activityScore' + index);
+        return value === '' ? null : Number(value);
       }),
       note: $('activityNote').value,
     };
@@ -584,24 +684,7 @@ const CompassDirection = (() => {
   function initialize() {
     scoreOptions($('mood'));
     for (const [id, name] of modes) $('modeSelect').append(option(id, name));
-    for (const category of DirectionData.categories) $('activityCategory').append(option(category, category));
-    prompts.forEach((prompt, index) => {
-      const field = node('div');
-      const label = node('label', prompt);
-      const fieldId = 'activityScore' + index;
-      label.htmlFor = fieldId;
-      const select = node('select');
-      select.id = fieldId;
-      scoreOptions(select);
-      field.append(label, select);
-      if (index === 4) {
-        select.setAttribute('aria-describedby', 'activityFollowupHelp');
-        const hint = node('small');
-        hint.id = 'activityFollowupHelp';
-        field.append(hint);
-      }
-      $('activityScores').append(field);
-    });
+    renderActivityScales();
     resetActivity();
     renderSettings();
 
