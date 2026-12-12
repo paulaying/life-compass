@@ -1,20 +1,34 @@
-# 生活羅盤 · 42 天實驗
-純 HTML/CSS/JS PWA，不需安裝 npm 或後端服務。資料在瀏覽器 localStorage，請定期匯出 JSON 備份。CSV 用於分析，JSON 用於還原。網站原始碼不包含個人紀錄。
+# 生活羅盤 · v9
 
-## GitHub Pages
-1. 建立 repository `life-compass`（使用免費帳號時，可使用 public repo）。
-2. 將此資料夾中的全部檔案上傳到 repository 根目錄（不要再套一層資料夾）。
-3. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save。
-4. 網址為 `https://YOUR_USERNAME.github.io/life-compass/`（以 GitHub Pages 實際顯示為準）。
-5. iPhone Safari 開啟網站，分享 → 加入主畫面 → 開啟為網頁 App → 加入。
+首頁可記錄每日狀態與活動。設定中可選生活方式實驗（42 天）、職涯方向探索（30 天）、綜合探索（42 天）或自由紀錄。初次使用預設綜合探索，原有的生活羅盤使用者沿用原計畫。
 
-## 本機測試
-在此目錄執行 `python3 -m http.server 8000`，電腦開啟 `http://localhost:8000`。也可直接開啟 index.html 預覽，惟 file:// 的本機儲存行為依瀏覽器而異，且不支援 Service Worker。正式安裝請使用 HTTPS。
+## 使用與備份
 
-## 注意
-預設起始日為首次開啟日期，可在設定修改。分析規則為探索性提示（兩階段至少各五天有效評分、一分差距），不代表因果或醫療診斷。缺漏評分不補零。匯入 JSON 會取代原紀錄。首次連線且離線快取完成後才能離線使用。
+- 從原生活羅盤開啟 v9，沿用同一儲存空間內的舊紀錄。新版寫入 life-compass-v2，保留兩個舊版儲存鍵。
+- 在「設定」選「匯入此瀏覽器舊版方向練習」。若裝置使用獨立儲存空間，請從原方向練習匯出 JSON，再於生活羅盤「設定 → 匯入備份」選檔。核對預覽後按「確認合併」。
+- 同日期內容不同的日誌會保留在「分析 → 匯入紀錄與歷史版本」。匯入以現有已填內容為主，舊方向練習日誌仍可展開檢視。新裝置可依任一順序還原兩套備份。
+- JSON 包含照片和文字，分析文字包含日誌及活動，CSV 只含每日生活紀錄。請把個人備份存於私人空間，避免上傳至公開程式庫。資料只在本機，請定期備份並在更換裝置前確認筆數與照片。
+- 活動當天可先儲存四項評分，隔天再由首頁補評。只有同時有解決意願及隔日意願的紀錄會納入持續動力。空白不計分，零分會保留。
 
-## 發布內頁更新
-每次發布內頁變更時，將 index.html 的 app-release 與 sw.js 的 RELEASE 同步改為新的版本值，並在同一筆提交發布。Service Worker 下載完整版本並確認版本值一致後才會等待啟用。App 開啟或切回前景時會檢查，等紀錄、回顧與起始日輸入儲存後才重新載入。下載失敗時仍使用目前已安裝的版本。
+## 發布及更新
 
-iPhone 主畫面圖示在加入時設定。若要更換已安裝的圖示，先從原 App 匯出 JSON 備份，再從 Safari 重新加入。若新加入的 App 沒有原紀錄，可匯入備份。
+將應用檔案放在 GitHub Pages 的 life-compass 專案根目錄。首度連線後於設定確認「離線快取已就緒」。安裝到 iPhone 時，以 Safari 開啟並選「分享 → 加入主畫面」。內頁在開啟、切回前景或恢復連線時檢查更新。輸入、照片處理及匯入預覽結束後才套用。主畫面圖示依安裝時設定。
+
+每次發布請同步遞增 index.html 的 app-release、畫面的版本標示、三處 JS/CSS 的版本參數及 sw.js 的 RELEASE。執行下列指令並一次提交完整版本。快取會核對 9 份資產的 SHA-256，套用時保留前一版快取。
+
+```sh
+node scripts/release.cjs --write
+node scripts/release.cjs
+```
+
+## 測試
+
+執行介面與還原測試需使用支援 jsdom 29 的 Node.js 版本，建議 Node 24。App 本身可直接靜態部署。
+
+```sh
+npm install --no-save --package-lock=false jsdom@29
+node --test tests/*.test.cjs
+node tests/dom-ui.cjs
+```
+
+測試使用模擬的 Service Worker、儲存空間、DOM 及圖片處理。實機驗收可在測試站先安裝前版、建立測試紀錄，發布新版時保留輸入，確認儲存後才更新。接著開飛航模式重開並檢查紀錄與圖示，再測試拍照、補評及檔案還原。

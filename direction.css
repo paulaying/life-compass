@@ -1,0 +1,32 @@
+.compass-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.compass-switch button { flex: 1 1 130px; min-height: 44px; }
+.compass-form { display: grid; gap: 10px; }
+.compass-form label { display: block; margin: 0; }
+.compass-form input, .compass-form select { max-width: 100%; min-width: 0; width: 100%; }
+.compass-form input:not([type=checkbox]) { min-height: 44px; padding: 9px; border: 1px solid var(--control-border); border-radius: 9px; background: var(--input); color: var(--ink); font: inherit; }
+.compass-status:empty { display: none; }
+.compass-item { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
+.compass-item p { white-space: pre-wrap; }
+.compass-item button { margin-top: 8px; }
+.compass-task { margin-top: 10px; }
+.compass-task label { flex: 1; margin: 0; }
+.compass-list { margin: 8px 0 0; padding-inline-start: 20px; }
+.compass-result { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.compass-result th, .compass-result td { padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+.compass-details summary { cursor: pointer; font-weight: 700; padding-block: 6px; }
+.compass-details img { display: block; max-width: 100%; max-height: 200px; object-fit: contain; }
+[hidden] { display: none !important; }
+.hero .compass-switch .primary { background: var(--ivory); color: var(--accent); }
+.hero .compass-switch .outline { color: var(--ivory); border-color: var(--hero-muted); }
+.compass-form, .compass-form > *, .actionrow > * { min-width: 0; max-width: 100%; }
+.compass-form select, .compass-form input, .compass-form textarea { font-size: 16px; }
+.compass-form select { min-height: 44px; }
+.compass-form .actionrow { margin-top: 0; }
+.compass-item button + button { margin-inline-start: 6px; }
+#settings label[for=startDate] { display: block; }
+#settings .actionrow button { flex: 1 1 auto; }
+#directionInsights, #directionHome, #settings { overflow-wrap: anywhere; }
+@media (max-width: 370px) {
+  .rating-options { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  #log .row { flex-wrap: wrap; }
+}
