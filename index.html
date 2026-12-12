@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v4"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2"><title>生活羅盤 · 42 天實驗</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v5"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=2"><title>生活羅盤 · 42 天實驗</title><style>
 :root {
   --bg: #f3eddf;
   --card: #fbf7ef;
@@ -32,7 +32,7 @@
 .rating-option { position: relative; display: block; cursor: pointer; }
 .rating-option input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; }
 .rating-face { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; color: var(--accent); background: var(--input); border: 1px solid var(--line); border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; gap: 3px; }
-.rating-face svg { display: block; width: 19px; height: 19px; }
+.rating-symbol { display: block; font: 19px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .rating-option input:checked + .rating-face { color: var(--ivory); background: var(--accent); border-color: var(--accent); }
 .rating-option input:focus-visible + .rating-face { outline: 2px solid var(--cocoa); outline-offset: 2px; }
 @media (hover:hover) { .rating-option:hover input:not(:checked) + .rating-face { background: var(--beige); } }
@@ -52,9 +52,27 @@
 .plan-review .row { flex-wrap: wrap; }
 .plan-review textarea { display: block; margin-top: 5px; }
 .plan-review-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 10px; }
+.photo-field { margin: 10px 0 16px; }
+.photo-field .actionrow { margin: 7px 0; }
+.photo-field button { min-height: 44px; }
+.photo-preview { display: block; max-width: 100%; max-height: 280px; border-radius: 12px; margin: 8px 0; object-fit: contain; }
+.photo-status { display: block; min-height: 0; }
+.photo-status:empty { display: none; }
 </style></head><body><main><header class="top"><div><div class="eyebrow">Life Compass · 42 days</div><h1>生活羅盤</h1><p>用體驗，找到下一步。</p></div><button class="outline" id="settingsBtn" aria-label="設定">⚙</button></header><p id="updateStatus" class="update-status" role="status"></p><div id="storageWarning" class="notice hidden">目前瀏覽器無法儲存資料，請匯出備份。</div>
 <section id="home" class="section active"><div class="card hero"><small id="homeDay"></small><h2 id="homePhase"></h2><p id="homeDesc"></p><div class="progress"><i id="timeProgress"></i></div><div class="row"><small id="elapsed"></small><small id="homeDate"></small></div><button id="logToday" style="margin-top:15px;width:100%">開始今日紀錄 →</button></div><div class="grid"><div class="tile"><small>今日平均狀態</small><div class="num" id="todayAvg">—</div></div><div class="tile"><small>已記錄天數</small><div class="num" id="logCount">0 / 42</div></div></div><div class="card"><div class="row"><h2>本週生活節奏</h2><small id="weekLabel"></small></div><div id="weekHabits"></div><small>以週為單位累積，不必天天做滿。</small></div><div class="card"><h2>42 天探索地圖</h2><div class="dots" id="calendar"></div><div class="row sp"><small class="calendar-key">已完成紀錄</small><small>點日期可補記</small></div></div><div class="card"><h2>這週最重要的事</h2><p id="focus"></p></div></section>
-<section id="log" class="section"><div class="card"><div class="row"><h2>每日狀態</h2><input type="date" id="logDate" aria-label="紀錄日期"></div><p>依真實感受填寫，沒有標準答案。</p><div id="ratings" class="sp"></div><small>點選圖示評分。0＝完全沒有，10＝非常強烈。未評分不計入平均。</small></div><div class="card"><h2>今日行動</h2><div id="checks"></div></div><div class="card"><h2>今天的發現</h2><label for="note">哪件事讓我感覺最有活著的感覺？</label><textarea id="note" placeholder="哪怕是一杯咖啡、一張照片…"></textarea><label for="drain">什麼事情消耗了我？</label><textarea id="drain" placeholder="工作內容、睡眠、環境、其他…"></textarea><label for="context">今天在哪裡、是否正常工作？</label><textarea id="context" placeholder="例如：中壢，在家工作；或旅居日本，正常上班"></textarea></div><button class="primary save" id="saveLog">儲存今日紀錄</button><p id="saved" role="status" class="sp"></p></section>
+<section id="log" class="section"><div class="card"><div class="row"><h2>每日狀態</h2><input type="date" id="logDate" aria-label="紀錄日期"></div><p>依真實感受填寫，沒有標準答案。</p><div id="ratings" class="sp"></div><small>點選圖示評分。0＝完全沒有，10＝非常強烈。未評分不計入平均。</small></div><div class="card"><h2>今日行動</h2><div id="checks"></div></div><div class="card"><h2>今天的發現</h2><label for="note">哪件事讓我感覺最有活著的感覺？</label><textarea id="note" placeholder="哪怕是一杯咖啡、一張照片…"></textarea>
+<div class="photo-field">
+  <small>每則紀錄可附一張照片</small>
+  <div class="actionrow">
+    <button type="button" id="takePhoto" class="outline">拍照</button>
+    <button type="button" id="choosePhoto" class="outline">選擇照片</button>
+    <button type="button" id="removePhoto" class="outline hidden">移除照片</button>
+  </div>
+  <input type="file" id="cameraPhoto" accept="image/*" capture="environment" hidden>
+  <input type="file" id="imagePhoto" accept="image/*" hidden>
+  <img id="photoPreview" class="photo-preview hidden" alt="今天的發現照片">
+  <small id="photoStatus" class="photo-status" role="status"></small>
+</div><label for="drain">什麼事情消耗了我？</label><textarea id="drain" placeholder="工作內容、睡眠、環境、其他…"></textarea><label for="context">今天在哪裡、是否正常工作？</label><textarea id="context" placeholder="例如：中壢，在家工作；或旅居日本，正常上班"></textarea></div><button class="primary save" id="saveLog">儲存今日紀錄</button><p id="saved" role="status" class="sp"></p></section>
 <section id="plan" class="section">
   <header class="card plan-intro">
     <h2>六週行動計畫</h2>
@@ -78,37 +96,23 @@
   </div>
 </section>
 <section id="insights" class="section"><h2>我的變化</h2><p>只分析已儲存的有效評分，未記錄不當作 0 分。</p><div class="card"><div class="row"><h2>每日狀態趨勢</h2><small>0–10 分</small></div><div id="trend"></div><div id="trendLegend" class="legend"></div></div><div class="card"><h2>三階段比較</h2><div id="compare"></div></div><div class="card"><h2>下一步建議</h2><div id="advice"></div><small>規則式自我觀察，非心理診斷、因果證明或 AI 即時分析。</small></div><div class="card"><h2>紀錄回顧</h2><div id="history"></div></div></section>
-<section id="settings" class="section"><div class="card"><h2>實驗設定</h2><label for="startDate">42 天計畫起始日</label><div class="actionrow"><input id="startDate" type="date"><button id="setStart">更新起始日</button></div><p class="sp">更改日期不會刪除原始紀錄，但會改變階段分組。</p></div><div class="card"><h2>備份與隱私</h2><p>資料只存在此瀏覽器的本機儲存空間，不需登入、不會上傳。清除網站資料或換手機可能遺失，建議定期匯出。</p><div class="actionrow"><button id="exportJSON">匯出 JSON</button><button id="exportCSV">匯出 CSV</button><button id="importBtn">匯入備份</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div><div class="card"><h2>加入 iPhone 主畫面</h2><p>正式部署後，在 Safari 開啟網站 → 分享 → 加入主畫面 → 開啟為網頁 App → 加入。首次連線成功載入後，可離線使用。內頁會自動更新。主畫面圖示於加入時設定，若要更換既有圖示，請先匯出 JSON 備份，再從 Safari 重新加入。</p><p id="offlineStatus" class="sp"></p></div></section></main><nav class="nav" aria-label="主要導覽"><button data-tab="home" class="active"><span>⌂</span>首頁</button><button data-tab="log"><span>＋</span>紀錄</button><button data-tab="plan"><span>▤</span>計畫</button><button data-tab="insights"><span>↗</span>分析</button></nav>
+<section id="settings" class="section"><div class="card"><h2>實驗設定</h2><label for="startDate">42 天計畫起始日</label><div class="actionrow"><input id="startDate" type="date"><button id="setStart">更新起始日</button></div><p class="sp">更改日期不會刪除原始紀錄，但會改變階段分組。</p></div><div class="card"><h2>備份與隱私</h2><p>資料只存在此瀏覽器的本機儲存空間，不需登入、不會上傳。清除網站資料或換手機可能遺失，建議定期匯出。JSON 備份包含照片，CSV 只匯出文字與評分等紀錄。</p><div class="actionrow"><button id="exportJSON">匯出 JSON</button><button id="exportCSV">匯出 CSV</button><button id="importBtn">匯入備份</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div><div class="card"><h2>加入 iPhone 主畫面</h2><p>正式部署後，在 Safari 開啟網站 → 分享 → 加入主畫面 → 開啟為網頁 App → 加入。首次連線成功載入後，可離線使用。內頁會自動更新。主畫面圖示於加入時設定，若要更換既有圖示，請先匯出 JSON 備份，再從 Safari 重新加入。</p><p id="offlineStatus" class="sp"></p></div></section></main><nav class="nav" aria-label="主要導覽"><button data-tab="home" class="active"><span>⌂</span>首頁</button><button data-tab="log"><span>＋</span>紀錄</button><button data-tab="plan"><span>▤</span>計畫</button><button data-tab="insights"><span>↗</span>分析</button></nav>
 <script>
-'use strict';const $=s=>document.getElementById(s);const KEY='life-compass-42-v1';const MET=['起床精神與能量','工作興趣','下班生活期待','學習與創作意願','生活滿意度'];const TREND_STYLES=[['var(--accent)','none'],['var(--cocoa)','6 3'],['var(--caramel)','2 3'],['var(--taupe)','8 3 2 3'],['var(--olive)','4 2']];const HAB=[['sleep','固定作息',7],['walk','散步或出門 20 分鐘',7],['exercise','運動 30 分鐘',3],['learn','學習 30 分鐘',3],['career','研究或投遞一個職缺',2],['create','完成一件小作品',1],['rest','保留一個無任務晚上',1]];const PH=[{name:'恢復生活節奏',desc:'先找回能量，不要求滿分。',focus:'固定作息、出門活動、少量學習。每週探索兩個職缺即可。',weights:[70,20,10],tasks:'觀察起床精神、維持正常工作、安排運動與休息。準備遊牧住宿及網路，確認公司允許異地工作。'},{name:'數位遊牧實驗',desc:'換環境，不急著換工作。',focus:'固定住宿點，維持正常工作；留時間探索、拍攝與整理一件作品。',weights:[25,60,15],tasks:'確認合法停留及遠端工作條件、預算與網路。不要把行程排滿；比較上班與下班感受。'},{name:'整理經驗與職涯決策',desc:'用實際紀錄決定下一步。',focus:'回顧工作興趣、生活期待與創作意願，選擇維持、調整或積極求職。',weights:[35,15,50],tasks:'整理履歷、少量投遞 SaaS/B2B/AI Product 等有興趣的職缺，保留遠端與生活需求。'}];
+'use strict';const $=s=>document.getElementById(s);const KEY='life-compass-42-v1';const PHOTO_LIMIT=46000;const MET=['起床精神與能量','工作興趣','下班生活期待','學習與創作意願','生活滿意度'];const TREND_STYLES=[['var(--accent)','none'],['var(--cocoa)','6 3'],['var(--caramel)','2 3'],['var(--taupe)','8 3 2 3'],['var(--olive)','4 2']];const HAB=[['sleep','固定作息',7],['walk','散步或出門 20 分鐘',7],['exercise','運動 30 分鐘',3],['learn','學習 30 分鐘',3],['career','研究或投遞一個職缺',2],['create','完成一件小作品',1],['rest','保留一個無任務晚上',1]];const PH=[{name:'恢復生活節奏',desc:'先找回能量，不要求滿分。',focus:'固定作息、出門活動、少量學習。每週探索兩個職缺即可。',weights:[70,20,10],tasks:'觀察起床精神、維持正常工作、安排運動與休息。準備遊牧住宿及網路，確認公司允許異地工作。'},{name:'數位遊牧實驗',desc:'換環境，不急著換工作。',focus:'固定住宿點，維持正常工作；留時間探索、拍攝與整理一件作品。',weights:[25,60,15],tasks:'確認合法停留及遠端工作條件、預算與網路。不要把行程排滿；比較上班與下班感受。'},{name:'整理經驗與職涯決策',desc:'用實際紀錄決定下一步。',focus:'回顧工作興趣、生活期待與創作意願，選擇維持、調整或積極求職。',weights:[35,15,50],tasks:'整理履歷、少量投遞 SaaS/B2B/AI Product 等有興趣的職缺，保留遠端與生活需求。'}];
 function dateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function dayNum(s){let [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/86400000}function shift(s,n){let d=new Date((dayNum(s)+n)*86400000);return d.toISOString().slice(0,10)}function day(s){return dayNum(s)-dayNum(state.start)}function avg(a){let x=a.filter(v=>typeof v==='number'&&Number.isFinite(v));return x.length?x.reduce((s,v)=>s+v,0)/x.length:null}const fmt=v=>v===null?'—':v.toFixed(1);let state={start:dateKey(),logs:{},reviews:{}};try{let raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw));else localStorage.setItem(KEY,JSON.stringify(state))}catch(e){$('storageWarning').classList.remove('hidden')}
-function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(dayNum(s))&&shift(s,0)===s}function validate(o){if(!o||!validDate(o.start)||!o.logs||typeof o.logs!=='object'||!o.reviews||typeof o.reviews!=='object')throw Error('備份格式不符');let logs={},reviews={};for(let [k,r] of Object.entries(o.logs)){if(!validDate(k)||!r||!Array.isArray(r.scores)||r.scores.length!==5||r.scores.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>10)))throw Error('紀錄格式不符');logs[k]={scores:r.scores,checks:Array.isArray(r.checks)?r.checks.filter(v=>HAB.some(h=>h[0]===v)):[],note:String(r.note??''),drain:String(r.drain??''),context:String(r.context??'')}}for(let [k,v] of Object.entries(o.reviews))if(/^[1-6]$/.test(k))reviews[k]=String(v);return{start:o.start,logs,reviews}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){$('storageWarning').classList.remove('hidden');return false}}function show(id){if(id!=='log'&&dirty&&!confirm('有尚未儲存的紀錄，確定切換？'))return; if(id!=='log')dirty=false;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='home')renderHome();if(id==='plan')renderPlan();if(id==='insights')renderInsights();if(id==='settings'&&!startDateDirty)$('startDate').value=state.start;window.scrollTo(0,0);applyUpdateWhenSafe()}function node(tag,txt,cls){let n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}function rows(el){el.replaceChildren();return el}function inPlan(){return Object.entries(state.logs).filter(([k])=>day(k)>=0&&day(k)<42).sort(([a],[b])=>a.localeCompare(b))}function phaseIndex(){return Math.max(0,Math.min(2,Math.floor(day(dateKey())/14)))}function renderHome(){let d=day(dateKey()),p=PH[phaseIndex()];$('homeDay').textContent=d<0?'尚未開始':d>=42?'實驗期已結束':`DAY ${String(d+1).padStart(2,'0')} / 42`; $('homePhase').textContent=p.name;$('homeDesc').textContent=p.desc;$('elapsed').textContent=`已過 ${Math.max(0,Math.min(42,d+1))} / 42 天`;$('homeDate').textContent=dateKey();$('timeProgress').style.width=Math.max(0,Math.min(100,(d+1)/42*100))+'%';$('todayAvg').textContent=fmt(avg(state.logs[dateKey()]?.scores??[]));$('logCount').textContent=inPlan().length+' / 42';$('focus').textContent=p.focus;let w=Math.max(0,Math.min(5,Math.floor(d/7)));$('weekLabel').textContent='第 '+(w+1)+' 週';let list=rows($('weekHabits'));HAB.forEach(([id,name,target])=>{let count=inPlan().filter(([k,r])=>Math.floor(day(k)/7)===w&&r.checks.includes(id)).length;let line=node('div',undefined,'row');line.append(node('span',name),node('strong',`${count}/${target}`));let bar=node('div',undefined,'progress');let fill=node('i');fill.style.width=Math.min(100,count/target*100)+'%';bar.append(fill);list.append(line,bar)});let cal=rows($('calendar'));for(let i=0;i<42;i++){let k=shift(state.start,i),b=node('button',String(i+1),'dot'+(state.logs[k]?' logged':'')+(k===dateKey()?' today':''));b.title=k;b.setAttribute('aria-label',state.logs[k]?k+'，已完成紀錄':k);b.onclick=()=>openDate(k);cal.append(b)}}
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(dayNum(s))&&shift(s,0)===s}function validate(o){if(!o||!validDate(o.start)||!o.logs||typeof o.logs!=='object'||!o.reviews||typeof o.reviews!=='object')throw Error('備份格式不符');let logs={},reviews={};for(let [k,r] of Object.entries(o.logs)){if(!validDate(k)||!r||!Array.isArray(r.scores)||r.scores.length!==5||r.scores.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>10)))throw Error('紀錄格式不符');logs[k]={scores:r.scores,checks:Array.isArray(r.checks)?r.checks.filter(v=>HAB.some(h=>h[0]===v)):[],note:String(r.note??''),drain:String(r.drain??''),context:String(r.context??'')};if(r.photo!=null){
+  if(typeof r.photo!=='string'||r.photo.length>PHOTO_LIMIT||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(r.photo))throw Error('照片格式不符');
+  logs[k].photo=r.photo;
+}}for(let [k,v] of Object.entries(o.reviews))if(/^[1-6]$/.test(k))reviews[k]=String(v);return{start:o.start,logs,reviews}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){$('storageWarning').classList.remove('hidden');return false}}function show(id){if(id!=='log'&&hasLogDraft()&&!confirm('有尚未儲存的紀錄，確定切換？'))return; if(id!=='log'&&hasLogDraft()){resetPhotoDraft();dirty=false;}document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='home')renderHome();if(id==='plan')renderPlan();if(id==='insights')renderInsights();if(id==='settings'&&!startDateDirty)$('startDate').value=state.start;window.scrollTo(0,0);applyUpdateWhenSafe()}function node(tag,txt,cls){let n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}function rows(el){el.replaceChildren();return el}function inPlan(){return Object.entries(state.logs).filter(([k])=>day(k)>=0&&day(k)<42).sort(([a],[b])=>a.localeCompare(b))}function phaseIndex(){return Math.max(0,Math.min(2,Math.floor(day(dateKey())/14)))}function renderHome(){let d=day(dateKey()),p=PH[phaseIndex()];$('homeDay').textContent=d<0?'尚未開始':d>=42?'實驗期已結束':`DAY ${String(d+1).padStart(2,'0')} / 42`; $('homePhase').textContent=p.name;$('homeDesc').textContent=p.desc;$('elapsed').textContent=`已過 ${Math.max(0,Math.min(42,d+1))} / 42 天`;$('homeDate').textContent=dateKey();$('timeProgress').style.width=Math.max(0,Math.min(100,(d+1)/42*100))+'%';$('todayAvg').textContent=fmt(avg(state.logs[dateKey()]?.scores??[]));$('logCount').textContent=inPlan().length+' / 42';$('focus').textContent=p.focus;let w=Math.max(0,Math.min(5,Math.floor(d/7)));$('weekLabel').textContent='第 '+(w+1)+' 週';let list=rows($('weekHabits'));HAB.forEach(([id,name,target])=>{let count=inPlan().filter(([k,r])=>Math.floor(day(k)/7)===w&&r.checks.includes(id)).length;let line=node('div',undefined,'row');line.append(node('span',name),node('strong',`${count}/${target}`));let bar=node('div',undefined,'progress');let fill=node('i');fill.style.width=Math.min(100,count/target*100)+'%';bar.append(fill);list.append(line,bar)});let cal=rows($('calendar'));for(let i=0;i<42;i++){let k=shift(state.start,i),b=node('button',String(i+1),'dot'+(state.logs[k]?' logged':'')+(k===dateKey()?' today':''));b.title=k;b.setAttribute('aria-label',state.logs[k]?k+'，已完成紀錄':k);b.onclick=()=>openDate(k);cal.append(b)}}
 let dirty=false;let reviewDirty=false;let startDateDirty=false;let reviewWeek='';let activeDate=dateKey();let draftScores=Array(MET.length).fill(null);
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const RATING_PATHS = [
-  'M3 18h18M5 22h14M8 14a4 4 0 0 1 8 0M12 3v2M5 7l2 2m10 0 2-2M2 14h3m14 0h3',
-  'M3 8h18v13H3zM8 8V4h8v4M3 13c5 2 13 2 18 0m-9 1v2',
-  'M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11ZM18 3v6m-3-3h6',
-  'm4 16-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4L4 16Zm10-10 4 4M6 7v4M4 9h4',
-  'M12 20 4 12C0 7 7 2 12 8c5-6 12-1 8 4Z',
+const RATING_SYMBOLS = [
+  ['🤢', '😫', '😞', '🙁', '😑', '😌', '🙂', '😊', '😃', '😁', '🤩'],
+  ['🥱', '😒', '😕', '😐', '🤔', '👀', '🧐', '💭', '💡', '🎯', '🚀'],
+  ['⛈️', '🌧️', '🌫️', '☁️', '🌥️', '🌤️', '☀️', '🌈', '🎵', '🎉', '🎆'],
+  ['📕', '📘', '📖', '🔖', '🔎', '📝', '✏️', '🖍️', '🖌️', '🎨', '✨'],
+  ['💔', '🩶', '🤍', '🤎', '💛', '💚', '❤️', '💓', '💗', '💖', '💝'],
 ];
-
-function ratingIcon(index) {
-  const icon = document.createElementNS(SVG_NS, 'svg');
-  icon.setAttribute('viewBox', '0 0 24 24');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.setAttribute('focusable', 'false');
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('d', RATING_PATHS[index]);
-  path.setAttribute('fill', 'none');
-  path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '1.7');
-  path.setAttribute('stroke-linecap', 'round');
-  path.setAttribute('stroke-linejoin', 'round');
-  icon.append(path);
-  return icon;
-}
 
 function renderRatings() {
   const ratings = rows($('ratings'));
@@ -142,7 +146,9 @@ function renderRatings() {
         showValue();
       };
       const face = node('span', undefined, 'rating-face');
-      face.append(ratingIcon(index), node('span', String(score)));
+      const symbol = node('span', RATING_SYMBOLS[index][score], 'rating-symbol');
+      symbol.setAttribute('aria-hidden', 'true');
+      face.append(symbol, node('span', String(score)));
       option.append(input, face);
       options.append(option);
       choices.push(input);
@@ -161,7 +167,182 @@ function renderRatings() {
   });
 }
 
-function loadDate(k){activeDate=k; $('logDate').value=k;let r=state.logs[k];draftScores=r?[...r.scores]:Array(MET.length).fill(null);renderRatings();let c=rows($('checks'));HAB.forEach(([id,name])=>{let row=node('div',undefined,'check'),input=node('input');input.type='checkbox';input.id='h-'+id;input.checked=r?.checks.includes(id)??false;input.onchange=()=>dirty=true;let l=node('label',name);l.htmlFor=input.id;row.append(input,l);c.append(row)});for(let key of ['note','drain','context'])$(key).value=r?.[key]??'';dirty=false;$('saved').textContent=r?'已載入儲存紀錄':''}function openDate(k){if(dirty&&!confirm('尚未儲存，確定切換日期？'))return;loadDate(k);show('log')} $('logDate').onchange=()=>{let k=$('logDate').value;if(!validDate(k)){$('logDate').value=activeDate;return}if(dirty&&!confirm('尚未儲存，確定切換日期？')){$('logDate').value=activeDate;return}loadDate(k)};for(let key of ['note','drain','context'])$(key).oninput=()=>dirty=true;$('saveLog').onclick=()=>{state.logs[activeDate]={scores:[...draftScores],checks:HAB.filter(([id])=>$('h-'+id).checked).map(([id])=>id),note:$('note').value,drain:$('drain').value,context:$('context').value};let ok=persist();dirty=!ok;$('saved').textContent=ok?'✓ 已儲存 '+activeDate+' · 平均 '+fmt(avg(draftScores)):'儲存失敗，請立即匯出備份。';applyUpdateWhenSafe()};
+let draftPhoto = null;
+let photoRevision = 0;
+let photoProcessing = false;
+let photoPickerOpen = false;
+
+function hasLogDraft() {
+  return dirty || photoProcessing || photoPickerOpen;
+}
+
+function paintPhoto() {
+  const preview = $('photoPreview');
+  if (draftPhoto) preview.src = draftPhoto;
+  else preview.removeAttribute('src');
+  preview.classList.toggle('hidden', !draftPhoto);
+  $('removePhoto').classList.toggle('hidden', !draftPhoto);
+  for (const id of ['takePhoto', 'choosePhoto', 'removePhoto', 'saveLog']) {
+    $(id).disabled = photoProcessing;
+  }
+}
+
+function resetPhotoDraft(photo = null) {
+  photoRevision++;
+  photoPickerOpen = false;
+  photoProcessing = false;
+  draftPhoto = photo;
+  $('photoStatus').textContent = '';
+  paintPhoto();
+}
+
+async function compressPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('無法讀取照片，請選擇可開啟的圖片。'));
+      image.src = url;
+    });
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    if (!longest) throw new Error('無法讀取照片。');
+    const canvas = node('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('此瀏覽器無法處理照片。');
+    for (const size of [960, 720, 540, 360, 240]) {
+      const scale = Math.min(1, size / longest);
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.63, 0.45, 0.28]) {
+        const photo = canvas.toDataURL('image/jpeg', quality);
+        if (photo.startsWith('data:image/jpeg;base64,') && photo.length <= PHOTO_LIMIT) return photo;
+      }
+    }
+    throw new Error('無法縮小照片，請試另一張圖片。');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function selectPhoto(input) {
+  photoPickerOpen = false;
+  const file = input.files[0];
+  input.value = '';
+  if (!file) {
+    applyUpdateWhenSafe();
+    return;
+  }
+  const revision = ++photoRevision;
+  photoProcessing = true;
+  $('photoStatus').textContent = '正在處理照片…';
+  paintPhoto();
+  try {
+    const photo = await compressPhoto(file);
+    if (revision !== photoRevision) return;
+    draftPhoto = photo;
+    dirty = true;
+    $('photoStatus').textContent = '照片已加入，請儲存今日紀錄。';
+  } catch (error) {
+    if (revision === photoRevision) $('photoStatus').textContent = error.message || '無法讀取照片。';
+  } finally {
+    if (revision === photoRevision) {
+      photoProcessing = false;
+      paintPhoto();
+      applyUpdateWhenSafe();
+    }
+  }
+}
+
+for (const [buttonId, inputId] of [['takePhoto', 'cameraPhoto'], ['choosePhoto', 'imagePhoto']]) {
+  const input = $(inputId);
+  $(buttonId).onclick = () => {
+    photoPickerOpen = true;
+    input.click();
+  };
+  input.onchange = () => selectPhoto(input);
+  input.addEventListener('cancel', () => {
+    photoPickerOpen = false;
+    applyUpdateWhenSafe();
+  });
+}
+$('removePhoto').onclick = () => {
+  resetPhotoDraft();
+  dirty = true;
+  $('photoStatus').textContent = '照片已移除，請儲存今日紀錄。';
+  $('choosePhoto').focus();
+};
+
+function loadDate(date) {
+  activeDate = date;
+  $('logDate').value = date;
+  const record = state.logs[date];
+  draftScores = record ? [...record.scores] : Array(MET.length).fill(null);
+  renderRatings();
+  const checks = rows($('checks'));
+  HAB.forEach(([id, name]) => {
+    const row = node('div', undefined, 'check');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.id = 'h-' + id;
+    input.checked = record?.checks.includes(id) ?? false;
+    input.onchange = () => { dirty = true; };
+    const label = node('label', name);
+    label.htmlFor = input.id;
+    row.append(input, label);
+    checks.append(row);
+  });
+  for (const key of ['note', 'drain', 'context']) $(key).value = record?.[key] ?? '';
+  resetPhotoDraft(record?.photo);
+  dirty = false;
+  $('saved').textContent = record ? '已載入儲存紀錄' : '';
+}
+
+function openDate(date) {
+  if (hasLogDraft() && !confirm('尚未儲存，確定切換日期？')) return;
+  loadDate(date);
+  show('log');
+}
+
+$('logDate').onchange = () => {
+  const date = $('logDate').value;
+  if (!validDate(date) || (hasLogDraft() && !confirm('尚未儲存，確定切換日期？'))) {
+    $('logDate').value = activeDate;
+    return;
+  }
+  loadDate(date);
+  applyUpdateWhenSafe();
+};
+
+for (const key of ['note', 'drain', 'context']) $(key).oninput = () => { dirty = true; };
+$('saveLog').onclick = () => {
+  if (photoProcessing || photoPickerOpen) return;
+  const record = {
+    scores: [...draftScores],
+    checks: HAB.filter(([id]) => $('h-' + id).checked).map(([id]) => id),
+    note: $('note').value,
+    drain: $('drain').value,
+    context: $('context').value,
+  };
+  if (draftPhoto) record.photo = draftPhoto;
+  const previous = state.logs[activeDate];
+  state.logs[activeDate] = record;
+  if (!persist()) {
+    if (previous) state.logs[activeDate] = previous;
+    else delete state.logs[activeDate];
+    dirty = true;
+    $('saved').textContent = draftPhoto ? '儲存失敗，請保留此頁。可移除照片後再試。' : '儲存失敗，請保留此頁並重試。';
+    return;
+  }
+  dirty = false;
+  $('photoStatus').textContent = '';
+  $('saved').textContent = '✓ 已儲存 ' + activeDate + ' · 平均 ' + fmt(avg(draftScores));
+  applyUpdateWhenSafe();
+};
+
 const PLAN_WEIGHTS = [
   ['生活', 'var(--accent)'],
   ['探索', 'var(--cocoa)'],
@@ -255,7 +436,7 @@ $('setStart').onclick = () => {
   startDateDirty = false;
   show('home');
 };
-function download(name,body,type){let a=node('a');let url=URL.createObjectURL(new Blob([body],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('exportJSON').onclick=()=>download('life-compass-'+dateKey()+'.json',JSON.stringify(state,null,2),'application/json');function csv(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}$('exportCSV').onclick=()=>{let r=[['日期',...MET,...HAB.map(h=>h[1]),'今日發現','消耗','情境'],...Object.entries(state.logs).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,...v.scores,...HAB.map(h=>v.checks.includes(h[0])?1:0),v.note,v.drain,v.context])];download('life-compass-'+dateKey()+'.csv','\ufeff'+r.map(x=>x.map(csv).join(',')).join('\r\n'),'text/csv;charset=utf-8')};$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let next=validate(JSON.parse(await f.text()));if(confirm('匯入會取代目前所有紀錄及設定，確定嗎？')){state=next;persist();reviewDirty=false;startDateDirty=false;loadDate(dateKey());show('home')}}catch(e){alert('匯入失敗：'+e.message)}finally{$('importFile').value=''}};loadDate(dateKey());
+function download(name,body,type){let a=node('a');let url=URL.createObjectURL(new Blob([body],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('exportJSON').onclick=()=>download('life-compass-'+dateKey()+'.json',JSON.stringify(state,null,2),'application/json');function csv(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}$('exportCSV').onclick=()=>{let r=[['日期',...MET,...HAB.map(h=>h[1]),'今日發現','消耗','情境'],...Object.entries(state.logs).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,...v.scores,...HAB.map(h=>v.checks.includes(h[0])?1:0),v.note,v.drain,v.context])];download('life-compass-'+dateKey()+'.csv','\ufeff'+r.map(x=>x.map(csv).join(',')).join('\r\n'),'text/csv;charset=utf-8')};$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let next=validate(JSON.parse(await f.text()));if(confirm('匯入會取代目前所有紀錄及設定，確定嗎？')){let previous=state;state=next;if(!persist()){state=previous;throw Error('本機儲存空間不足或無法寫入。')}reviewDirty=false;startDateDirty=false;loadDate(dateKey());show('home')}}catch(e){alert('匯入失敗：'+e.message)}finally{$('importFile').value=''}};loadDate(dateKey());
 renderHome();
 
 let registration;
@@ -268,7 +449,7 @@ let reloading = false;
 function applyUpdateWhenSafe() {
   const waiting = registration?.waiting;
   if (reloading || (!reloadPending && (!waiting || !currentController))) return;
-  if (dirty || reviewDirty || startDateDirty) {
+  if (hasLogDraft() || reviewDirty || startDateDirty) {
     $('updateStatus').textContent = '新版已就緒，儲存目前的輸入後將自動更新。';
     return;
   }
