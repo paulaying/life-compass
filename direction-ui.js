@@ -155,7 +155,8 @@ const CompassDirection = (() => {
   }
 
   function hasPendingChanges() {
-    return activityDirty || settingsDirty || filePending || Boolean(pendingImport);
+    const readingAdvice = $('insights').classList.contains('active') && Boolean($('weeklyResult').textContent);
+    return weeklyPending || readingAdvice || activityDirty || settingsDirty || filePending || Boolean(pendingImport);
   }
 
   function updateSettingsDirty() {
@@ -410,7 +411,117 @@ const CompassDirection = (() => {
     container.append(table);
   }
 
+  let weeklyPending = false;
+  // Use one row per day. Legacy values fill gaps without changing the user's saved data.
+  function mergedDaily() {
+    const days = new Map(Object.entries(state.logs));
+    for (const {date, energy, mood, interest} of direction().daily) {
+      const record = days.get(date);
+      const scores = record ? [...record.scores] : Array(MET.length).fill(null);
+      scores[0] ??= energy;
+      scores[2] ??= interest;
+      days.set(date, {scores, mood: record?.mood ?? mood, checks: record?.checks ?? []});
+    }
+    return [...days];
+  }
+
+  function weeklySummary(end, days) {
+    const start = shift(end,-6);
+    const within = date => date >= start && date <= end;
+    const logs = days.filter(([date]) => within(date)).map(([,log]) => log);
+    const activities = direction().activities.filter(a => within(a.date));
+    const lines = [];
+    function metric(label, scores) {
+      const valid = scores.filter(Number.isFinite);
+      if (valid.length) lines.push(label + ' ' + fmt(avg(valid)) + '（' + valid.length + '筆）');
+    }
+    MET.forEach((name,i) => metric(name, logs.map(r => r.scores[i])));
+    metric('心情', logs.map(r => r.mood));
+    for (const [id,name] of HAB) {
+      const count = logs.filter(r => r.checks.includes(id)).length;
+      if (count) lines.push(name + ' 勾選' + count + '天');
+    }
+    for (const cat of DirectionData.categories) {
+      const group = activities.filter(a => a.cat === cat);
+      if (!group.length) continue;
+      lines.push(cat + ' ' + group.length + '次');
+      prompts.forEach((name,i) => metric(name,group.map(a => a.scores[i])));
+    }
+    return lines.join('\n');
+  }
+
+  function renderWeekly() {
+    const today = dateKey();
+    const days = mergedDaily();
+    const current = weeklySummary(today, days);
+    const prior = shift(today,-7);
+    const prompt = $('weeklyPrompt');
+    const text = current ? [modeLabel() + '｜各項均分 0–10，缺值略過',
+      '近7天 ' + shift(today,-6) + ' 至 ' + today,current,
+      '前7天 ' + shift(today,-13) + ' 至 ' + prior,weeklySummary(prior, days) || '無資料'].join('\n') : '';
+    if (prompt.value !== text) {
+      prompt.value = text;
+      $('weeklyResult').textContent = '';
+      $('weeklyStatus').textContent = '';
+    }
+    $('weeklyRange').textContent = current ? shift(today,-6) + ' 至 ' + today + ' · 與前 7 天比較' : '近 7 天沒有可分析的資料，請先記錄評分、習慣或活動。';
+    $('weeklyGenerate').disabled = weeklyPending || !text;
+    $('weeklyGenerate').onclick = generateWeekly;
+  }
+
+  async function generateWeekly() {
+    if (weeklyPending) return;
+    const summary = $('weeklyPrompt').value;
+    renderWeekly();
+    const status = $('weeklyStatus');
+    if (!summary || summary !== $('weeklyPrompt').value) {
+      status.textContent = '摘要已更新，請重新確認。';
+      return;
+    }
+    const endpoint = $('weeklyEndpoint').value.trim().replace(/\/$/,'');
+    const token = $('weeklyToken').value.trim();
+    if (endpoint !== 'https://life-compass-weekly.energy3pq.workers.dev' ||
+        !/^[!-~]{32,256}$/.test(token) || /^sk-/i.test(token)) {
+      status.textContent = '請確認私人 Worker 網址與通行碼。請勿輸入 OpenAI 金鑰。';
+      return;
+    }
+    weeklyPending = true;
+    $('weeklyGenerate').disabled = true;
+    $('weeklyToken').value = '';
+    status.textContent = 'GPT 正在比較兩週的紀錄…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(),50000);
+    try {
+      const response = await fetch(endpoint + '/weekly', {
+        method:'POST', credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer',
+        signal:controller.signal, headers:{'Content-Type':'application/json',Authorization:'Bearer ' + token},
+        body:JSON.stringify({summary})
+      });
+      if (!response.ok) {
+        status.textContent = [401,403].includes(response.status) ? '請確認通行碼與網站權限。' :
+          response.status === 429 ? '請稍後再試，並確認 API 額度。' : '服務暫時無法使用，請稍後再試。';
+        return;
+      }
+      const {advice} = await response.json();
+      if (typeof advice !== 'string' || !advice.trim()) throw Error();
+      if ($('weeklyPrompt').value !== summary) {
+        status.textContent = '紀錄已變更，已略過舊摘要的建議。';
+        return;
+      }
+      $('weeklyResult').textContent = advice.trim();
+      status.textContent = '建議僅供探索，重新載入後會清除。';
+    } catch {
+      status.textContent = '未取得完整建議，請確認連線和服務設定後再試。';
+    } finally {
+      clearTimeout(timer);
+      weeklyPending = false;
+      $('weeklyGenerate').disabled = !$('weeklyPrompt').value;
+      applyUpdateWhenSafe();
+    }
+  }
+
   function renderInsights() {
+    renderWeekly();
     const container = rows($('directionInsights'));
     // Daily state is shared across all modes.
     const lifeSections = $('lifeInsights').querySelectorAll(':scope > .card');
@@ -479,16 +590,8 @@ const CompassDirection = (() => {
 
   function renderDailySummary(container) {
     const start = mode() === 'direction' ? direction().start : '0001-01-01';
-    const days = new Map();
-    for (const entry of direction().daily) {
-      days.set(entry.date, [entry.energy, entry.mood, entry.interest]);
-    }
-    for (const [date, record] of Object.entries(state.logs)) {
-      const previous = days.get(date) ?? [];
-      const scores = [record.scores[0], record.mood, record.scores[2]];
-      days.set(date, scores.map((value, index) => value ?? previous[index] ?? null));
-    }
-    const entries = [...days].filter(([date]) => date >= start && date <= dateKey())
+    const entries = mergedDaily().filter(([date]) => date >= start && date <= dateKey())
+      .map(([date, record]) => [date, [record.scores[0], record.mood, record.scores[2]]])
       .sort(([left], [right]) => left.localeCompare(right));
     const card = node('article', undefined, 'card');
     card.append(node('h2', '每日感受趨勢'));
