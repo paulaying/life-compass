@@ -1,10 +1,11 @@
-const RELEASE = 'v6';
+const RELEASE = 'v7';
 const CACHE_PREFIX = 'life-compass-42-';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
 const ASSETS = [
   INDEX,
+  new URL('rating-icons-v7.png', SCOPE).href,
   new URL('manifest.webmanifest?v=3', SCOPE).href,
   new URL('apple-touch-icon-v3.png', SCOPE).href,
   new URL('icon-192-v3.png', SCOPE).href,

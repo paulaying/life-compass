@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v6"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v3.png"><title>生活羅盤 · 42 天實驗</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v7"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v3.png"><title>生活羅盤 · 42 天實驗</title><style>
 :root {
   --bg: #f3eddf;
   --card: #fbf7ef;
@@ -31,9 +31,9 @@
 .rating-options { clear: both; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
 .rating-option { position: relative; display: block; cursor: pointer; }
 .rating-option input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; }
-.rating-face { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; color: var(--accent); background: var(--input); border: 1px solid var(--line); border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; gap: 3px; }
-.rating-symbol { display: block; font: 19px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
-.rating-option input:checked + .rating-face { color: var(--ivory); background: var(--accent); border-color: var(--accent); }
+.rating-face { display: flex; align-items: center; justify-content: center; min-height: 48px; background: var(--input); border: 1px solid var(--line); border-radius: 9px; }
+.rating-symbol { display: block; width: 30px; height: 30px; background: url('rating-icons-v7.png') no-repeat; background-size: 1100% 500%; }
+.rating-option input:checked + .rating-face { background: var(--beige); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .rating-option input:focus-visible + .rating-face { outline: 2px solid var(--cocoa); outline-offset: 2px; }
 @media (hover:hover) { .rating-option:hover input:not(:checked) + .rating-face { background: var(--beige); } }
 @media (min-width:600px) { .rating-options { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
@@ -60,7 +60,7 @@
 .photo-status:empty { display: none; }
 </style></head><body><main><header class="top"><div><div class="eyebrow">Life Compass · 42 days</div><h1>生活羅盤</h1><p>用體驗，找到下一步。</p></div><button class="outline" id="settingsBtn" aria-label="設定">⚙</button></header><p id="updateStatus" class="update-status" role="status"></p><div id="storageWarning" class="notice hidden">目前瀏覽器無法儲存資料，請匯出備份。</div>
 <section id="home" class="section active"><div class="card hero"><small id="homeDay"></small><h2 id="homePhase"></h2><p id="homeDesc"></p><div class="progress"><i id="timeProgress"></i></div><div class="row"><small id="elapsed"></small><small id="homeDate"></small></div><button id="logToday" style="margin-top:15px;width:100%">開始今日紀錄 →</button></div><div class="grid"><div class="tile"><small>今日平均狀態</small><div class="num" id="todayAvg">—</div></div><div class="tile"><small>已記錄天數</small><div class="num" id="logCount">0 / 42</div></div></div><div class="card"><div class="row"><h2>本週生活節奏</h2><small id="weekLabel"></small></div><div id="weekHabits"></div><small>以週為單位累積，不必天天做滿。</small></div><div class="card"><h2>42 天探索地圖</h2><div class="dots" id="calendar"></div><div class="row sp"><small class="calendar-key">已完成紀錄</small><small>點日期可補記</small></div></div><div class="card"><h2>這週最重要的事</h2><p id="focus"></p></div></section>
-<section id="log" class="section"><div class="card"><div class="row"><h2>每日狀態</h2><input type="date" id="logDate" aria-label="紀錄日期"></div><p>依真實感受填寫，沒有標準答案。</p><div id="ratings" class="sp"></div><small>點選圖示評分。0＝完全沒有，10＝非常強烈。未評分不計入平均。</small></div><div class="card"><h2>今日行動</h2><div id="checks"></div></div><div class="card"><h2>今天的發現</h2><label for="note">哪件事讓我感覺最有活著的感覺？</label><textarea id="note" placeholder="哪怕是一杯咖啡、一張照片…"></textarea>
+<section id="log" class="section"><div class="card"><div class="row"><h2>每日狀態</h2><input type="date" id="logDate" aria-label="紀錄日期"></div><p>依真實感受填寫，沒有標準答案。</p><div id="ratings" class="sp"></div><small>由左至右、由上至下，感受由弱到強。未評分不計入平均。</small></div><div class="card"><h2>今日行動</h2><div id="checks"></div></div><div class="card"><h2>今天的發現</h2><label for="note">哪件事讓我感覺最有活著的感覺？</label><textarea id="note" placeholder="哪怕是一杯咖啡、一張照片…"></textarea>
 <div class="photo-field">
   <small>每則紀錄可附一張照片</small>
   <div class="actionrow">
@@ -106,14 +106,6 @@ function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&
 }}for(let [k,v] of Object.entries(o.reviews))if(/^[1-6]$/.test(k))reviews[k]=String(v);return{start:o.start,logs,reviews}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){$('storageWarning').classList.remove('hidden');return false}}function show(id){if(id!=='log'&&hasLogDraft()&&!confirm('有尚未儲存的紀錄，確定切換？'))return; if(id!=='log'&&hasLogDraft()){resetPhotoDraft();dirty=false;}document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='home')renderHome();if(id==='plan')renderPlan();if(id==='insights')renderInsights();if(id==='settings'&&!startDateDirty)$('startDate').value=state.start;window.scrollTo(0,0);applyUpdateWhenSafe()}function node(tag,txt,cls){let n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}function rows(el){el.replaceChildren();return el}function inPlan(){return Object.entries(state.logs).filter(([k])=>day(k)>=0&&day(k)<42).sort(([a],[b])=>a.localeCompare(b))}function phaseIndex(){return Math.max(0,Math.min(2,Math.floor(day(dateKey())/14)))}function renderHome(){let d=day(dateKey()),p=PH[phaseIndex()];$('homeDay').textContent=d<0?'尚未開始':d>=42?'實驗期已結束':`DAY ${String(d+1).padStart(2,'0')} / 42`; $('homePhase').textContent=p.name;$('homeDesc').textContent=p.desc;$('elapsed').textContent=`已過 ${Math.max(0,Math.min(42,d+1))} / 42 天`;$('homeDate').textContent=dateKey();$('timeProgress').style.width=Math.max(0,Math.min(100,(d+1)/42*100))+'%';$('todayAvg').textContent=fmt(avg(state.logs[dateKey()]?.scores??[]));$('logCount').textContent=inPlan().length+' / 42';$('focus').textContent=p.focus;let w=Math.max(0,Math.min(5,Math.floor(d/7)));$('weekLabel').textContent='第 '+(w+1)+' 週';let list=rows($('weekHabits'));HAB.forEach(([id,name,target])=>{let count=inPlan().filter(([k,r])=>Math.floor(day(k)/7)===w&&r.checks.includes(id)).length;let line=node('div',undefined,'row');line.append(node('span',name),node('strong',`${count}/${target}`));let bar=node('div',undefined,'progress');let fill=node('i');fill.style.width=Math.min(100,count/target*100)+'%';bar.append(fill);list.append(line,bar)});let cal=rows($('calendar'));for(let i=0;i<42;i++){let k=shift(state.start,i),b=node('button',String(i+1),'dot'+(state.logs[k]?' logged':'')+(k===dateKey()?' today':''));b.title=k;b.setAttribute('aria-label',state.logs[k]?k+'，已完成紀錄':k);b.onclick=()=>openDate(k);cal.append(b)}}
 let dirty=false;let reviewDirty=false;let startDateDirty=false;let reviewWeek='';let activeDate=dateKey();let draftScores=Array(MET.length).fill(null);
-const RATING_SYMBOLS = [
-  ['🤢', '😫', '😞', '🙁', '😑', '😌', '🙂', '😊', '😃', '😁', '🤩'],
-  ['🥱', '😒', '😕', '😐', '🤔', '👀', '🧐', '💭', '💡', '🎯', '🚀'],
-  ['⛈️', '🌧️', '🌫️', '☁️', '🌥️', '🌤️', '☀️', '🌈', '🎵', '🎉', '🎆'],
-  ['📕', '📘', '📖', '🔖', '🔎', '📝', '✏️', '🖍️', '🖌️', '🎨', '✨'],
-  ['💔', '🩶', '🤍', '🤎', '💛', '💚', '❤️', '💓', '💗', '💖', '💝'],
-];
-
 function renderRatings() {
   const ratings = rows($('ratings'));
   MET.forEach((metric, index) => {
@@ -146,9 +138,11 @@ function renderRatings() {
         showValue();
       };
       const face = node('span', undefined, 'rating-face');
-      const symbol = node('span', RATING_SYMBOLS[index][score], 'rating-symbol');
+      const symbol = node('span', undefined, 'rating-symbol');
       symbol.setAttribute('aria-hidden', 'true');
-      face.append(symbol, node('span', String(score)));
+      // The PNG has one row per metric and one column per score.
+      symbol.style.backgroundPosition = (score * 10) + '% ' + (index * 25) + '%';
+      face.append(symbol);
       option.append(input, face);
       options.append(option);
       choices.push(input);
