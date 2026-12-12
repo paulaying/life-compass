@@ -1,1 +1,62 @@
-const CACHE='life-compass-42-v2';const FILES=['./','./index.html','./manifest.webmanifest?v=2','./icon-192.png?v=2','./icon-512.png?v=2'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('life-compass-42-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+const RELEASE = 'v3';
+const CACHE_PREFIX = 'life-compass-42-';
+const CACHE_NAME = CACHE_PREFIX + RELEASE;
+const SCOPE = new URL(self.registration.scope);
+const INDEX = new URL('index.html', SCOPE).href;
+const ASSETS = [
+  INDEX,
+  new URL('manifest.webmanifest?v=2', SCOPE).href,
+  new URL('icon-192.png?v=2', SCOPE).href,
+  new URL('icon-512.png?v=2', SCOPE).href,
+];
+
+async function cacheRelease() {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    await cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })));
+    const html = await (await cache.match(INDEX)).text();
+    if (!html.includes('<meta name="app-release" content="' + RELEASE + '">')) {
+      throw new Error('The matching app release is not available yet');
+    }
+  } catch (error) {
+    await caches.delete(CACHE_NAME);
+    throw error;
+  }
+}
+
+self.addEventListener('install', event => {
+  // An update waits here until a page can safely switch.
+  event.waitUntil(cacheRelease());
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
+
+  const isAppPage = request.mode === 'navigate' &&
+    (url.pathname === SCOPE.pathname || url.pathname === new URL(INDEX).pathname);
+  const asset = isAppPage ? INDEX : url.href;
+  if (!ASSETS.includes(asset)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    return (await cache.match(asset)) || fetch(request);
+  })());
+});
