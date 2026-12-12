@@ -1,4 +1,4 @@
-const RELEASE = 'v3';
+const RELEASE = 'v4';
 const CACHE_PREFIX = 'life-compass-42-';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
 const SCOPE = new URL(self.registration.scope);
