@@ -31,6 +31,22 @@
   #log .row { flex-wrap: wrap; }
 }
 
+#activityForm { grid-template-columns: minmax(0, 1fr); }
+#activityDate {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 16px;
+}
+#activityDate::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: start;
+}
+
 .compass-form .rating-option input[type=radio] { width: 1px; height: 1px; min-height: 0; padding: 0; }
 .activity-choice { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .activity-choice legend { font-weight: 700; padding: 0; }
