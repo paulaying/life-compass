@@ -1,4 +1,4 @@
-# 生活羅盤 · v12
+# 生活羅盤 · v13
 
 首頁可記錄每日狀態與活動。設定中可選生活方式實驗（42 天）、職涯方向探索（30 天）、綜合探索（42 天）或自由紀錄。初次使用預設綜合探索，原有的生活羅盤使用者沿用原計畫。
 
@@ -14,7 +14,7 @@
 
 將應用檔案放在 GitHub Pages 的 life-compass 專案根目錄。首度連線後於設定確認「離線快取已就緒」。安裝到 iPhone 時，以 Safari 開啟並選「分享 → 加入主畫面」。內頁在開啟、切回前景或恢復連線時檢查更新。輸入、照片處理及匯入預覽結束後才套用。主畫面圖示依安裝時設定。
 
-每次發布請同步遞增 index.html 的 app-release、畫面的版本標示、三處 JS/CSS 的版本參數及 sw.js 的 RELEASE。執行下列指令並一次提交完整版本。快取會核對 9 份資產的 SHA-256，套用時保留前一版快取。
+每次發布請同步遞增 index.html 的 app-release、畫面的版本標示、四處 JS/CSS 的版本參數及 sw.js 的 RELEASE。執行下列指令並一次提交完整版本。快取會核對 10 份資產的 SHA-256，套用時保留前一版快取。
 
 ```sh
 node scripts/release.cjs --write
@@ -27,7 +27,7 @@ node scripts/release.cjs
 
 ```sh
 npm install --no-save --package-lock=false jsdom@29
-node --test tests/*.test.cjs
+node --test tests/*.test.cjs tests/weekly.cjs tests/drive.cjs
 node tests/dom-ui.cjs
 ```
 
@@ -40,3 +40,11 @@ node tests/dom-ui.cjs
 weekly-worker.mjs 使用 Cloudflare Worker 模組。將 OPENAI_API_KEY 與獨立的 WEEKLY_TOKEN（建議密碼管理器產生 64 位隨機英數字）設為後端 Secret。請勿把密鑰加入程式庫。每個執行個體有 15 秒冷卻時間，可另綁定 WEEKLY_LIMIT 限流。自行部署請同步調整前端固定網址與 Worker 的允許來源。
 
 在私人裝置可勾選記住通行碼。首次生成成功後，通行碼以明文存在同源 localStorage，其他同源程式也能存取。請勿在共用裝置啟用。按「忘記這台裝置的通行碼」可移除本機紀錄。若遺失裝置，請在 Cloudflare 更換 WEEKLY_TOKEN。
+
+## Google Drive 自動備份
+
+1. 在 Google Cloud 專案啟用 Google Drive API。設定 Google Auth platform 的授權畫面。若發布狀態為 Testing，將自己加入測試使用者。
+2. 建立 Web application OAuth 用戶端。Authorized JavaScript origins 填入 https://paulaying.github.io（不含 /life-compass/）。授權範圍為 https://www.googleapis.com/auth/drive.file。
+3. 在生活羅盤「設定 → 備份與隱私 → Google OAuth 設定」填入公開用戶端 ID 並連結。同一個 OAuth 專案與 Google 帳戶才能找到原有備份。
+
+授權有效且 App 開啟期間，儲存紀錄會在連線時自動備份。暫停或關閉 App 後需重新連結。每份有變更的備份為獨立 JSON，包含現有匯出欄位與照片。列表顯示最近 25 份，更早版本可從 Drive 下載並手動匯入。若換裝置或雲端最新版本來自其他裝置，先預覽還原，或選「立即備份」以目前紀錄建立新版本。Google access token 只存在目前頁面的記憶體中，GPT 通行碼不包含在備份內。

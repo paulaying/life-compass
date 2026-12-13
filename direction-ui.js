@@ -810,6 +810,26 @@ const CompassDirection = (() => {
     }
   }
 
+  async function restoreCloud(read, onConfirmed, onError) {
+    const revision = ++importRevision;
+    filePending = true;
+    pendingImport = null;
+    $('importPreview').hidden = true;
+    try {
+      const text = await read();
+      if (revision !== importRevision) return;
+      stageImport(text);
+      if (pendingImport) pendingImport.onConfirmed = onConfirmed;
+    } catch (error) {
+      if (revision === importRevision) {
+        $('importStatus').textContent = '無法從 Google Drive 讀取備份。';
+        onError(error);
+      }
+    } finally {
+      if (revision === importRevision) filePending = false;
+    }
+  }
+
   function cancelImport() {
     pendingImport = null;
     $('importPreview').hidden = true;
@@ -930,7 +950,7 @@ const CompassDirection = (() => {
       if (!pendingImport) return;
       const latest = mergeBackup(pendingImport.source);
       if (latest.summary !== pendingImport.summary) {
-        pendingImport = {...latest, source: pendingImport.source};
+        pendingImport = {...pendingImport, ...latest};
         $('importSummary').textContent = latest.summary + ' 目前資料已變更，請再次確認。';
         return;
       }
@@ -938,6 +958,7 @@ const CompassDirection = (() => {
         $('importStatus').textContent = '無法儲存合併結果。請確認儲存空間。';
         return;
       }
+      pendingImport.onConfirmed?.();
       $('importStatus').textContent = '已合併備份。' + pendingImport.summary;
       if (!startDateDirty) $('startDate').value = state.start;
       renderSettings();
@@ -946,5 +967,5 @@ const CompassDirection = (() => {
     };
   }
 
-  return {initialize, hasPendingChanges, hasActivityDraft, leaveActivity, renderHome, renderPlan, renderSettings, renderActivities, renderInsights};
+  return {initialize, restoreCloud, hasPendingChanges, hasActivityDraft, leaveActivity, renderHome, renderPlan, renderSettings, renderActivities, renderInsights};
 })();
