@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v15"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v3.png"><title>生活羅盤 · 42 天實驗</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="app-release" content="v16"><meta name="theme-color" content="#f3eddf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="生活羅盤"><link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-v3.png"><title>生活羅盤 · 42 天實驗</title><style>
 :root {
   --bg: #f3eddf;
   --card: #fbf7ef;
@@ -35,17 +35,6 @@
 .rating-face { display: flex; align-items: center; justify-content: center; min-height: 48px; background: var(--input); border: 1px solid var(--line); border-radius: 9px; }
 .rating-symbol { display: block; width: 30px; height: 30px; background: url('rating-icons-v7.png') no-repeat; background-size: 1100% 500%; }
 .rating-option input:checked + .rating-face { background: var(--beige); }
-:is(input:not([type]), input[type="text"], input[type="password"], textarea:not([readonly])) {
-  -webkit-tap-highlight-color: transparent;
-}
-:is(input:not([type]), input[type="text"], input[type="password"], textarea:not([readonly])):focus {
-  outline: none;
-}
-.rating-option input:checked + .rating-face,
-:is(input:not([type]), input[type="text"], input[type="password"], textarea:not([readonly])):focus {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
 .rating-option input:focus-visible + .rating-face { outline: 2px solid var(--cocoa); outline-offset: 2px; }
 @media (hover:hover) { .rating-option:hover input:not(:checked) + .rating-face { background: var(--beige); } }
 @media (min-width:600px) { .rating-options { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
@@ -70,7 +59,7 @@
 .photo-preview { display: block; max-width: 100%; max-height: 280px; border-radius: 12px; margin: 8px 0; object-fit: contain; }
 .photo-status { display: block; min-height: 0; }
 .photo-status:empty { display: none; }
-</style><link rel="stylesheet" href="direction.css?v=15"></head><body><main><header class="top"><div><div class="eyebrow">Life Compass</div><h1>生活羅盤</h1><p>用體驗，找到下一步。</p></div><button type="button" class="outline settings-button" id="settingsBtn" aria-label="設定"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.39,8.94 19.85,10.44 22.20,10.55 22.20,13.45 19.85,13.56 19.39,15.06 18.65,16.44 20.24,18.18 18.18,20.24 16.44,18.65 15.06,19.39 13.56,19.85 13.45,22.20 10.55,22.20 10.44,19.85 8.94,19.39 7.56,18.65 5.82,20.24 3.76,18.18 5.35,16.44 4.61,15.06 4.15,13.56 1.80,13.45 1.80,10.55 4.15,10.44 4.61,8.94 5.35,7.56 3.76,5.82 5.82,3.76 7.56,5.35 8.94,4.61 10.44,4.15 10.55,1.80 13.45,1.80 13.56,4.15 15.06,4.61 16.44,5.35 18.18,3.76 20.24,5.82 18.65,7.56Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><p id="updateStatus" class="update-status" role="status"></p><div id="storageWarning" class="notice hidden">目前瀏覽器無法儲存資料，請匯出備份。</div>
+</style><link rel="stylesheet" href="direction.css?v=16"></head><body><main><header class="top"><div><div class="eyebrow">Life Compass</div><h1>生活羅盤</h1><p>用體驗，找到下一步。</p></div><button type="button" class="outline settings-button" id="settingsBtn" aria-label="設定"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.39,8.94 19.85,10.44 22.20,10.55 22.20,13.45 19.85,13.56 19.39,15.06 18.65,16.44 20.24,18.18 18.18,20.24 16.44,18.65 15.06,19.39 13.56,19.85 13.45,22.20 10.55,22.20 10.44,19.85 8.94,19.39 7.56,18.65 5.82,20.24 3.76,18.18 5.35,16.44 4.61,15.06 4.15,13.56 1.80,13.45 1.80,10.55 4.15,10.44 4.61,8.94 5.35,7.56 3.76,5.82 5.82,3.76 7.56,5.35 8.94,4.61 10.44,4.15 10.55,1.80 13.45,1.80 13.56,4.15 15.06,4.61 16.44,5.35 18.18,3.76 20.24,5.82 18.65,7.56Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></header><p id="updateStatus" class="update-status" role="status"></p><div id="storageWarning" class="notice hidden">目前瀏覽器無法儲存資料，請匯出備份。</div>
 <section id="home" class="section active"><div id="directionHome" hidden></div><div id="lifeHome"><div class="card hero"><small id="homeDay"></small><h2 id="homePhase"></h2><p id="homeDesc"></p><div class="progress"><i id="timeProgress"></i></div><div class="row"><small id="elapsed"></small><small id="homeDate"></small></div><button id="logToday" style="margin-top:15px;width:100%">開始今日紀錄 →</button></div><div class="grid"><div class="tile"><small>今日平均狀態</small><div class="num" id="todayAvg">—</div></div><div class="tile"><small>已記錄天數</small><div class="num" id="logCount">0 / 42</div></div></div><div class="card"><div class="row"><h2>本週生活節奏</h2><small id="weekLabel"></small></div><div id="weekHabits"></div><small>以週為單位累積，不必天天做滿。</small></div><div class="card"><h2>42 天探索地圖</h2><div class="dots" id="calendar"></div><div class="row sp"><small class="calendar-key">已完成紀錄</small><small>點日期可補記</small></div></div><div class="card"><h2>這週最重要的事</h2><p id="focus"></p></div></div></section>
 <section id="log" class="section">
 <div class="compass-switch" aria-label="紀錄方式">
@@ -191,10 +180,10 @@
   <div class="actionrow sp"><button type="button" id="confirmImport">確認合併</button><button type="button" id="cancelImport" class="outline">取消</button></div>
 </div>
 <p id="importStatus" class="compass-status sp" role="status"></p>
-</div><div class="card"><h2>加入 iPhone 主畫面</h2><small>生活羅盤 · v15</small><p>在 Safari 開啟網站 → 分享 → 加入主畫面 → 開啟為網頁 App → 加入。首次連線成功載入後，可離線使用。內頁會自動更新。主畫面圖示於加入時設定，若要更換既有圖示，請先匯出 JSON 備份，再從 Safari 重新加入。</p><p id="offlineStatus" class="sp"></p></div></section></main><nav class="nav" aria-label="主要導覽"><button data-tab="home" class="active"><span>⌂</span>首頁</button><button data-tab="log"><span>＋</span>紀錄</button><button data-tab="plan"><span>▤</span>計畫</button><button data-tab="insights"><span>↗</span>分析</button></nav>
-<script src="direction-data.js?v=15"></script>
-<script src="direction-ui.js?v=15"></script>
-<script src="drive-backup.js?v=15"></script>
+</div><div class="card"><h2>加入 iPhone 主畫面</h2><small>生活羅盤 · v16</small><p>在 Safari 開啟網站 → 分享 → 加入主畫面 → 開啟為網頁 App → 加入。首次連線成功載入後，可離線使用。內頁會自動更新。主畫面圖示於加入時設定，若要更換既有圖示，請先匯出 JSON 備份，再從 Safari 重新加入。</p><p id="offlineStatus" class="sp"></p></div></section></main><nav class="nav" aria-label="主要導覽"><button data-tab="home" class="active"><span>⌂</span>首頁</button><button data-tab="log"><span>＋</span>紀錄</button><button data-tab="plan"><span>▤</span>計畫</button><button data-tab="insights"><span>↗</span>分析</button></nav>
+<script src="direction-data.js?v=16"></script>
+<script src="direction-ui.js?v=16"></script>
+<script src="drive-backup.js?v=16"></script>
 <script>
 'use strict';const $=s=>document.getElementById(s);const KEY='life-compass-v2';const LEGACY_KEY='life-compass-42-v1';const PHOTO_LIMIT=46000;const MET=['起床精神與能量','工作興趣','下班生活期待','學習與創作意願','生活滿意度'];const TREND_STYLES=[['var(--accent)','none'],['var(--cocoa)','6 3'],['var(--caramel)','2 3'],['var(--taupe)','8 3 2 3'],['var(--olive)','4 2']];const HAB=[['sleep','固定作息',7],['walk','散步或出門 20 分鐘',7],['exercise','運動 30 分鐘',3],['learn','學習 30 分鐘',3],['career','研究或投遞一個職缺',2],['create','完成一件小作品',1],['rest','保留一個無任務晚上',1]];const PH=[{name:'恢復生活節奏',desc:'先找回能量，不要求滿分。',focus:'固定作息、出門活動、少量學習。每週探索兩個職缺即可。',weights:[70,20,10],tasks:'觀察起床精神、維持正常工作、安排運動與休息。準備遊牧住宿及網路，確認公司允許異地工作。'},{name:'數位遊牧實驗',desc:'換環境，不急著換工作。',focus:'固定住宿點，維持正常工作；留時間探索、拍攝與整理一件作品。',weights:[25,60,15],tasks:'確認合法停留及遠端工作條件、預算與網路。不要把行程排滿；比較上班與下班感受。'},{name:'整理經驗與職涯決策',desc:'用實際紀錄決定下一步。',focus:'回顧工作興趣、生活期待與創作意願，選擇維持、調整或積極求職。',weights:[35,15,50],tasks:'整理履歷、少量投遞 SaaS/B2B/AI Product 等有興趣的職缺，保留遠端與生活需求。'}];
 function dateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function dayNum(s){return Date.parse(s+'T00:00:00Z')/86400000}function shift(s,n){let d=new Date((dayNum(s)+n)*86400000);return d.toISOString().slice(0,10)}function day(s){return dayNum(s)-dayNum(state.start)}function avg(a){let x=a.filter(v=>typeof v==='number'&&Number.isFinite(v));return x.length?x.reduce((s,v)=>s+v,0)/x.length:null}const fmt=v=>v===null?'—':v.toFixed(1);let state = {start: dateKey(), logs: {}, reviews: {}};
